@@ -1,3 +1,4 @@
+import { useEffect, useRef } from 'react';
 import { Minus, Plus, ShoppingBag, Trash2, X, ArrowRight } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { Price } from './Price';
@@ -6,20 +7,67 @@ import { cartSubtotal, cartTotalCount, useCartStore } from '../store/cartStore';
 
 export function CartDrawer() {
   const { items, isOpen, closeCart, updateQuantity, removeItem } = useCartStore();
+  const drawerRef = useRef(null);
+  const closeButtonRef = useRef(null);
   const subtotal = cartSubtotal(items);
   const totalCount = cartTotalCount(items);
 
   const freeShippingThreshold = 150;
   const amountToFreeShipping = Math.max(0, freeShippingThreshold - subtotal);
 
+  useEffect(() => {
+    if (!isOpen) return undefined;
+
+    const previouslyFocused = document.activeElement;
+    const previousOverflow = document.body.style.overflow;
+    closeButtonRef.current?.focus();
+    document.body.style.overflow = 'hidden';
+
+    function handleKeyDown(event) {
+      if (event.key === 'Escape') {
+        closeCart();
+        return;
+      }
+
+      if (event.key !== 'Tab') return;
+
+      const focusable = drawerRef.current?.querySelectorAll(
+        'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), [tabindex]:not([tabindex="-1"])'
+      );
+      if (!focusable?.length) {
+        event.preventDefault();
+        drawerRef.current?.focus();
+        return;
+      }
+
+      const first = focusable[0];
+      const last = focusable[focusable.length - 1];
+      if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault();
+        first.focus();
+      }
+    }
+
+    document.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.removeEventListener('keydown', handleKeyDown);
+      document.body.style.overflow = previousOverflow;
+      if (previouslyFocused && typeof previouslyFocused.focus === 'function') previouslyFocused.focus();
+    };
+  }, [isOpen, closeCart]);
+
   return (
     <>
       {/* Backdrop */}
       {isOpen && (
-        <div
-          className="fixed inset-0 z-50 bg-black/40 transition-opacity"
+        <button
+          type="button"
+          className="fixed inset-0 z-50 cursor-default bg-black/40 transition-opacity"
           onClick={closeCart}
-          aria-label="Close cart backdrop"
+          aria-label="Close shopping bag"
         />
       )}
 
@@ -28,19 +76,25 @@ export function CartDrawer() {
         className={`fixed right-0 top-0 z-50 flex h-full w-full max-w-md flex-col bg-white border-l border-stone-200 shadow-xl transition-transform duration-300 ease-out ${
           isOpen ? 'translate-x-0' : 'translate-x-full'
         }`}
-        aria-label="Shopping bag"
+        ref={drawerRef}
+        role="dialog"
+        aria-modal={isOpen ? 'true' : undefined}
+        aria-labelledby="shopping-bag-title"
         aria-hidden={!isOpen}
+        inert={!isOpen}
+        tabIndex={-1}
       >
         {/* Header */}
         <div className="flex items-center justify-between border-b border-stone-200 px-6 py-5">
           <div className="flex items-center gap-2">
-            <h2 className="font-serif text-xl font-normal text-charcoal">Shopping Bag</h2>
+            <h2 id="shopping-bag-title" className="font-serif text-xl font-normal text-charcoal">Shopping Bag</h2>
             <span className="text-xs text-charcoal/60">({totalCount})</span>
           </div>
           <button
             onClick={closeCart}
             className="p-1 text-charcoal/60 hover:text-charcoal transition-colors"
             aria-label="Close cart"
+            ref={closeButtonRef}
           >
             <X size={18} />
           </button>
@@ -70,12 +124,13 @@ export function CartDrawer() {
               <p className="text-xs text-charcoal/60 leading-relaxed">
                 Browse our collection of modern essentials and find something you love.
               </p>
-              <button
+              <Link
+                to="/"
                 onClick={closeCart}
                 className="button-primary mt-2 text-xs"
               >
                 Shop Collection
-              </button>
+              </Link>
             </div>
           </div>
         ) : (

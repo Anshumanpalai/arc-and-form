@@ -41,8 +41,8 @@ export function Footer() {
                 </Link>
               </li>
               <li>
-                <Link to="/?category=denim-trousers" className="hover:text-charcoal transition-colors">
-                  Denim
+                <Link to="/?category=home-and-desk" className="hover:text-charcoal transition-colors">
+                  Home &amp; Desk
                 </Link>
               </li>
               <li>

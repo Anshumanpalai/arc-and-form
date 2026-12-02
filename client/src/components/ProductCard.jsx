@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { Check } from 'lucide-react';
 import { Price } from './Price';
 import { ProductImage } from './ProductImage';
@@ -8,6 +8,7 @@ import { useCartStore } from '../store/cartStore';
 export function ProductCard({ product }) {
   const [justAdded, setJustAdded] = useState(false);
   const addItem = useCartStore((state) => state.addItem);
+  const navigate = useNavigate();
 
   const images = Array.isArray(product.images)
     ? product.images.map((img) => (typeof img === 'string' ? img : img?.url))
@@ -26,7 +27,7 @@ export function ProductCard({ product }) {
     if (isOutOfStock) return;
 
     if (hasMultipleSizes) {
-      window.location.href = `/products/${product.slug}`;
+      navigate(`/products/${product.slug}`);
       return;
     }
 
@@ -68,7 +69,7 @@ export function ProductCard({ product }) {
 
           {/* Clean Quick Add Action on Hover */}
           {!isOutOfStock && (
-            <div className="absolute inset-x-3 bottom-3 opacity-0 translate-y-1 group-hover:opacity-100 group-hover:translate-y-0 transition-all duration-200">
+            <div className="absolute inset-x-3 bottom-3 translate-y-0 opacity-100 transition-all duration-200 [@media(hover:hover)]:translate-y-1 [@media(hover:hover)]:opacity-0 [@media(hover:hover)]:group-hover:translate-y-0 [@media(hover:hover)]:group-hover:opacity-100 [@media(hover:hover)]:group-focus-within:translate-y-0 [@media(hover:hover)]:group-focus-within:opacity-100">
               <button
                 onClick={handleQuickAdd}
                 className="w-full bg-charcoal text-white py-2.5 px-3 text-xs font-medium uppercase tracking-wider hover:bg-black transition-colors flex items-center justify-center gap-1.5"

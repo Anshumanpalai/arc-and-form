@@ -15,6 +15,7 @@ export function ProductPage() {
   const [selectedSize, setSelectedSize] = useState(null);
   const [quantity, setQuantity] = useState(1);
   const [addedNotice, setAddedNotice] = useState(false);
+  const [sizeError, setSizeError] = useState('');
   const [openSection, setOpenSection] = useState('details');
 
   const addItem = useCartStore((state) => state.addItem);
@@ -67,7 +68,7 @@ export function ProductPage() {
 
   function handleAddToCart() {
     if (sizes.length > 0 && !selectedSize) {
-      alert('Please select a size.');
+      setSizeError('Please select a size before adding this item to your bag.');
       return;
     }
 
@@ -89,7 +90,7 @@ export function ProductPage() {
         </Link>
         <span>/</span>
         <Link
-          to={`/?category=${product.category?.slug}`}
+          to={product.category?.slug ? `/?category=${product.category.slug}` : '/'}
           className="hover:text-charcoal transition-colors"
         >
           {product.category?.name || 'Shop'}
@@ -128,6 +129,8 @@ export function ProductPage() {
                   <button
                     key={idx}
                     onClick={() => setActiveImage(idx)}
+                    aria-label={`View product image ${idx + 1}`}
+                    aria-pressed={idx === activeImage}
                     className={`size-20 shrink-0 overflow-hidden border transition-all ${
                       idx === activeImage
                         ? 'border-charcoal ring-1 ring-charcoal'
@@ -175,7 +178,11 @@ export function ProductPage() {
                   <button
                     key={sz}
                     disabled={isOutOfStock}
-                    onClick={() => setSelectedSize(sz)}
+                    onClick={() => {
+                      setSelectedSize(sz);
+                      setSizeError('');
+                    }}
+                    aria-pressed={selectedSize === sz}
                     className={`min-w-12 border py-2.5 px-3.5 text-xs font-medium uppercase transition-colors ${
                       selectedSize === sz
                         ? 'border-charcoal bg-charcoal text-white'
@@ -186,6 +193,7 @@ export function ProductPage() {
                   </button>
                 ))}
               </div>
+              {sizeError && <p role="alert" className="text-xs text-red-700">{sizeError}</p>}
             </div>
           )}
 
@@ -217,6 +225,7 @@ export function ProductPage() {
                 <button
                   onClick={handleAddToCart}
                   className="button-primary flex-1 py-3.5 text-xs font-medium tracking-wider"
+                  aria-live="polite"
                 >
                   {addedNotice ? (
                     <span className="flex items-center justify-center gap-2">
@@ -245,6 +254,8 @@ export function ProductPage() {
             <div className="py-3.5">
               <button
                 onClick={() => toggleSection('details')}
+                aria-expanded={openSection === 'details'}
+                aria-controls="product-details"
                 className="flex w-full items-center justify-between text-left font-medium text-charcoal hover:opacity-80"
               >
                 <span>Product Details &amp; Materials</span>
@@ -255,18 +266,18 @@ export function ProductPage() {
                   }`}
                 />
               </button>
-              {openSection === 'details' && (
-                <div className="mt-2.5 text-charcoal/70 leading-relaxed font-light space-y-1">
-                  <p>Crafted from 100% natural fibers sourced from generational partner mills.</p>
-                  <p>Regular fit. True to size.</p>
-                  <p>Dry clean or cold wash gently. Line dry.</p>
-                </div>
-              )}
+              <div id="product-details" hidden={openSection !== 'details'} className="mt-2.5 text-charcoal/70 leading-relaxed font-light space-y-1">
+                <p>Crafted from 100% natural fibers sourced from generational partner mills.</p>
+                <p>Regular fit. True to size.</p>
+                <p>Dry clean or cold wash gently. Line dry.</p>
+              </div>
             </div>
 
             <div className="py-3.5">
               <button
                 onClick={() => toggleSection('shipping')}
+                aria-expanded={openSection === 'shipping'}
+                aria-controls="shipping-details"
                 className="flex w-full items-center justify-between text-left font-medium text-charcoal hover:opacity-80"
               >
                 <span>Shipping &amp; Returns</span>
@@ -277,13 +288,11 @@ export function ProductPage() {
                   }`}
                 />
               </button>
-              {openSection === 'shipping' && (
-                <div className="mt-2.5 text-charcoal/70 leading-relaxed font-light space-y-1">
-                  <p>Complimentary standard shipping on all orders over $150.</p>
-                  <p>Delivered in 2-4 business days.</p>
-                  <p>Effortless 30-day return window with prepaid return labels.</p>
-                </div>
-              )}
+              <div id="shipping-details" hidden={openSection !== 'shipping'} className="mt-2.5 text-charcoal/70 leading-relaxed font-light space-y-1">
+                <p>Complimentary standard shipping on all orders over $150.</p>
+                <p>Delivered in 2-4 business days.</p>
+                <p>Effortless 30-day return window with prepaid return labels.</p>
+              </div>
             </div>
           </div>
         </section>

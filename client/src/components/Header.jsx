@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Search, ShoppingBag, User as UserIcon, Shield, Menu, X, ArrowRight } from 'lucide-react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { useCartStore, cartTotalCount } from '../store/cartStore';
@@ -18,28 +18,28 @@ export function Header() {
   const [isSearchOpen, setIsSearchOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState(params.get('search') || '');
 
+  useEffect(() => {
+    setSearchQuery(params.get('search') || '');
+  }, [params]);
+
   function handleCategoryNav(catSlug) {
     setIsMobileMenuOpen(false);
-    if (catSlug) {
-      navigate(`/?category=${catSlug}`);
-    } else {
-      navigate('/');
-    }
-    const el = document.getElementById('product-section');
-    if (el) el.scrollIntoView({ behavior: 'smooth' });
+    navigate({
+      pathname: '/',
+      search: catSlug ? `?category=${encodeURIComponent(catSlug)}` : '',
+      hash: '#product-section',
+    });
   }
 
   function handleSearchSubmit(e) {
     e.preventDefault();
-    if (searchQuery.trim()) {
-      navigate(`/?search=${encodeURIComponent(searchQuery.trim())}`);
-    } else {
-      navigate('/');
-    }
+    navigate({
+      pathname: '/',
+      search: searchQuery.trim() ? `?search=${encodeURIComponent(searchQuery.trim())}` : '',
+      hash: '#product-section',
+    });
     setIsSearchOpen(false);
     setIsMobileMenuOpen(false);
-    const el = document.getElementById('product-section');
-    if (el) el.scrollIntoView({ behavior: 'smooth' });
   }
 
   const currentCategory = params.get('category');
@@ -53,12 +53,15 @@ export function Header() {
             onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
             className="p-1 text-charcoal lg:hidden"
             aria-label="Toggle navigation menu"
+            aria-expanded={isMobileMenuOpen}
+            aria-controls="mobile-navigation"
           >
             {isMobileMenuOpen ? <X size={20} /> : <Menu size={20} />}
           </button>
 
           <Link
             to="/"
+            onClick={() => setIsMobileMenuOpen(false)}
             className="font-serif text-xl sm:text-2xl font-normal tracking-[0.1em] text-charcoal hover:opacity-80 transition-opacity"
             aria-label="ARC & FORM Home"
           >
@@ -96,12 +99,12 @@ export function Header() {
             Outerwear
           </button>
           <button
-            onClick={() => handleCategoryNav('denim-trousers')}
+            onClick={() => handleCategoryNav('home-and-desk')}
             className={`transition-colors hover:text-charcoal ${
-              currentCategory === 'denim-trousers' ? 'text-charcoal font-semibold underline underline-offset-8 decoration-1' : ''
+              currentCategory === 'home-and-desk' ? 'text-charcoal font-semibold underline underline-offset-8 decoration-1' : ''
             }`}
           >
-            Denim
+            Home &amp; Desk
           </button>
           <button
             onClick={() => handleCategoryNav('accessories')}
@@ -114,13 +117,15 @@ export function Header() {
         </nav>
 
         {/* Right: Actions (Search, Account, Bag) */}
-        <div className="flex items-center gap-4 sm:gap-6 text-[13px] font-medium text-charcoal">
+        <div className="flex items-center gap-2 sm:gap-6 text-[13px] font-medium text-charcoal">
           {/* Search Action */}
           <div className="relative">
             <button
               onClick={() => setIsSearchOpen(!isSearchOpen)}
               className="flex items-center gap-1.5 p-1 text-charcoal/80 hover:text-charcoal transition-colors"
               aria-label="Search collection"
+              aria-expanded={isSearchOpen}
+              aria-controls="header-search-form"
             >
               <Search size={17} />
               <span className="hidden md:inline">Search</span>
@@ -128,6 +133,7 @@ export function Header() {
 
             {isSearchOpen && (
               <form
+                id="header-search-form"
                 onSubmit={handleSearchSubmit}
                 className="absolute right-0 top-full mt-3 w-72 sm:w-80 border border-stone-300 bg-white p-2 shadow-lg z-50 flex items-center"
               >
@@ -137,16 +143,18 @@ export function Header() {
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
                   placeholder="Search products..."
+                  aria-label="Search products"
                   autoFocus
                   className="w-full bg-transparent px-2.5 py-1 text-xs text-charcoal outline-none placeholder:text-muted"
                 />
-                <button type="submit" className="p-1 text-charcoal">
+                <button type="submit" className="p-1 text-charcoal" aria-label="Submit search">
                   <ArrowRight size={14} />
                 </button>
                 <button
                   type="button"
                   onClick={() => setIsSearchOpen(false)}
                   className="p-1 text-muted hover:text-charcoal"
+                  aria-label="Close search"
                 >
                   <X size={14} />
                 </button>
@@ -180,7 +188,7 @@ export function Header() {
           {/* Shopping Bag */}
           <button
             onClick={openCart}
-            className="flex items-center gap-1.5 border border-charcoal/20 bg-white px-3.5 py-1.5 text-xs text-charcoal hover:border-charcoal transition-colors"
+            className="flex items-center gap-1.5 border border-charcoal/20 bg-white px-2.5 py-1.5 text-xs text-charcoal hover:border-charcoal transition-colors sm:px-3.5"
             aria-label={`Open shopping bag, ${count} items`}
           >
             <ShoppingBag size={15} />
@@ -191,7 +199,7 @@ export function Header() {
 
       {/* Mobile Drawer */}
       {isMobileMenuOpen && (
-        <div className="lg:hidden border-t border-stone-200 bg-[#FAF9F6] px-6 py-6 transition-all">
+        <div id="mobile-navigation" className="lg:hidden border-t border-stone-200 bg-[#FAF9F6] px-6 py-6 transition-all">
           <form onSubmit={handleSearchSubmit} className="mb-6 flex items-center border border-stone-300 bg-white p-2">
             <Search size={16} className="text-muted ml-1" />
             <input
@@ -199,9 +207,10 @@ export function Header() {
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Search products..."
+              aria-label="Search products"
               className="w-full bg-transparent px-3 py-1 text-xs text-charcoal outline-none placeholder:text-muted"
             />
-            <button type="submit" className="p-1 text-charcoal">
+            <button type="submit" className="p-1 text-charcoal" aria-label="Submit search">
               <ArrowRight size={14} />
             </button>
           </form>
@@ -226,10 +235,10 @@ export function Header() {
               Outerwear
             </button>
             <button
-              onClick={() => handleCategoryNav('denim-trousers')}
+              onClick={() => handleCategoryNav('home-and-desk')}
               className="text-left py-1 hover:text-muted transition-colors"
             >
-              Denim
+              Home &amp; Desk
             </button>
             <button
               onClick={() => handleCategoryNav('accessories')}

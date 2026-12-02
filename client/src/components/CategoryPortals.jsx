@@ -10,9 +10,9 @@ const CATEGORIES = [
     image: 'https://images.unsplash.com/photo-1544441893-675973e31985?auto=format&fit=crop&w=800&q=80',
   },
   {
-    slug: 'denim-trousers',
-    name: 'Denim',
-    image: 'https://images.unsplash.com/photo-1541099649105-f69ad21f3246?auto=format&fit=crop&w=800&q=80',
+    slug: 'home-and-desk',
+    name: 'Home & Desk',
+    image: 'https://images.unsplash.com/photo-1616046229478-9901c5536a45?auto=format&fit=crop&w=800&q=80',
   },
   {
     slug: 'accessories',
@@ -44,6 +44,7 @@ export function CategoryPortals({ activeCategory, onSelectCategory }) {
               <button
                 key={cat.slug}
                 onClick={() => onSelectCategory(cat.slug)}
+                aria-pressed={isSelected}
                 className={`group relative aspect-[3/4] w-full overflow-hidden bg-stone-100 text-left transition-all ${
                   isSelected ? 'ring-2 ring-charcoal' : ''
                 }`}
