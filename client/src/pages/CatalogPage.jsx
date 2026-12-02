@@ -1,6 +1,6 @@
 import { Search, X } from 'lucide-react';
 import { useEffect, useState } from 'react';
-import { useSearchParams } from 'react-router-dom';
+import { useLocation, useSearchParams } from 'react-router-dom';
 import { ProductCard } from '../components/ProductCard';
 import { ProductSkeleton } from '../components/ProductSkeleton';
 import { HeroBanner } from '../components/HeroBanner';
@@ -10,6 +10,7 @@ import { NewsletterSection } from '../components/NewsletterSection';
 import { useCategories, useProducts } from '../hooks/useCatalog';
 
 export function CatalogPage() {
+  const location = useLocation();
   const [params, setParams] = useSearchParams();
   const [searchText, setSearchText] = useState(params.get('search') || '');
 
@@ -26,6 +27,14 @@ export function CatalogPage() {
   useEffect(() => {
     setSearchText(params.get('search') || '');
   }, [params]);
+
+  useEffect(() => {
+    if (location.hash === '#product-section') {
+      window.requestAnimationFrame(() => {
+        document.getElementById('product-section')?.scrollIntoView({ behavior: 'smooth' });
+      });
+    }
+  }, [location.key, location.hash]);
 
   function updateFilters(patch) {
     const next = new URLSearchParams(params);
@@ -116,6 +125,7 @@ export function CatalogPage() {
               value={searchText}
               onChange={(e) => setSearchText(e.target.value)}
               placeholder="Search products..."
+              aria-label="Search products"
               className="w-full border border-stone-200 bg-white py-2 pl-9 pr-8 text-xs text-charcoal placeholder:text-muted outline-none focus:border-charcoal"
             />
             {searchText && (
@@ -131,8 +141,9 @@ export function CatalogPage() {
 
           {/* Sort */}
           <div className="flex items-center gap-2 self-end sm:self-auto text-xs text-charcoal">
-            <span className="text-charcoal/60">Sort by:</span>
+            <label htmlFor="catalog-sort" className="text-charcoal/60">Sort by:</label>
             <select
+              id="catalog-sort"
               value={filters.sort}
               onChange={(e) => updateFilters({ sort: e.target.value })}
               className="border border-stone-200 bg-white px-2.5 py-1.5 text-xs text-charcoal outline-none cursor-pointer focus:border-charcoal"

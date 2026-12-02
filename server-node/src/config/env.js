@@ -18,14 +18,19 @@ const parseBool = (value, defaultValue = false) => {
   return String(value).toLowerCase() === 'true';
 };
 
-const parseOrigins = (raw) => {
+export const parseOrigins = (raw, isProduction = false) => {
   const fallback = [
     'http://localhost:5173',
     'http://localhost:5174',
     'http://localhost:5175',
     'http://localhost:3000',
   ];
-  if (!raw) return fallback;
+  if (!raw?.trim()) {
+    if (isProduction) {
+      throw new Error('FATAL: CORS_ALLOWED_ORIGINS must be configured with the production storefront origin(s).');
+    }
+    return fallback;
+  }
   const list = raw
     .split(',')
     .map((s) => s.trim())
@@ -35,7 +40,13 @@ const parseOrigins = (raw) => {
     throw new Error('FATAL: Wildcard origin "*" is strictly prohibited in CORS_ALLOWED_ORIGINS when credentials are enabled.');
   }
 
-  return list.length > 0 ? list : fallback;
+  if (list.length === 0) {
+    if (isProduction) {
+      throw new Error('FATAL: CORS_ALLOWED_ORIGINS must include at least one production storefront origin.');
+    }
+    return fallback;
+  }
+  return list;
 };
 
 // Memory DB validation: explicit opt-in only in dev/test, forbidden in production
@@ -93,7 +104,7 @@ export const env = Object.freeze({
   COOKIE_NAME: process.env.COOKIE_NAME || 'arc_token',
   COOKIE_SECURE: parseBool(process.env.COOKIE_SECURE, isProduction || process.env.COOKIE_SAME_SITE?.toLowerCase() === 'none'),
   COOKIE_SAME_SITE: process.env.COOKIE_SAME_SITE || (isProduction ? 'None' : 'Lax'),
-  CORS_ALLOWED_ORIGINS: parseOrigins(process.env.CORS_ALLOWED_ORIGINS),
+  CORS_ALLOWED_ORIGINS: parseOrigins(process.env.CORS_ALLOWED_ORIGINS, isProduction),
   CLIENT_URL,
   STRIPE_SECRET_KEY,
   STRIPE_WEBHOOK_SECRET,

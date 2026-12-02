@@ -9,7 +9,7 @@ export default [
       sourceType: 'module',
       globals: {
         console: 'readonly', process: 'readonly', window: 'readonly', document: 'readonly',
-        fetch: 'readonly', URLSearchParams: 'readonly'
+        fetch: 'readonly', URLSearchParams: 'readonly', FormData: 'readonly'
       }
     },
     rules: { 'no-console': 'off', 'no-unused-vars': ['error', { argsIgnorePattern: '^_' }] }

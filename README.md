@@ -74,7 +74,7 @@
 | **Payments** | Stripe Node SDK (`stripe`), Stripe Checkout Sessions, Cryptographically Verified Webhooks |
 | **Media Pipeline** | Official Cloudinary Node SDK, Multer (Memory Storage), Magic Byte Signature Verification |
 | **Rate Limiter** | Sliding-window token bucket per IP address (10 req/min) |
-| **Testing** | Node.js native test runner (`node:test`, `node:assert/strict`) — **159 passing automated tests across 18 suites** |
+| **Testing** | Node.js native test runner (`node:test`, `node:assert/strict`) — **161 passing automated tests across 18 suites** |
 
 ---
 
@@ -82,7 +82,7 @@
 
 ### 1. Prerequisites
 - **Node.js**: v20 or higher
-- **MongoDB**: Local MongoDB instance, MongoDB Atlas, or Docker (`docker compose up -d`). For zero-setup offline dev/testing, `USE_MEMORY_DB=true` spins up an in-memory database automatically.
+- **MongoDB**: MongoDB Atlas, or Docker (`docker compose up -d`) for a local single-node replica set required by checkout transactions. Use `MONGODB_URI=mongodb://localhost:27017/arcandform?replicaSet=rs0`. For zero-setup offline dev/testing, `USE_MEMORY_DB=true` starts an in-memory replica set.
 
 ---
 
@@ -94,7 +94,13 @@ cd arc-and-form
 
 # Install all workspace dependencies (root, backend, and frontend)
 npm install
+
+# Copy the environment template, then start the local MongoDB replica set
+cp .env.example .env
+docker compose up -d
 ```
+
+Wait for the MongoDB service to become healthy before seeding or starting the API.
 
 ---
 
@@ -130,7 +136,7 @@ The seeder automatically populates 4 categories and 20 architectural pieces, alo
 Defined in [`server-node/src/models/`](server-node/src/models/):
 
 - **`User`**: Customer & Administrator profiles with BCrypt password hashes and role validation (`CUSTOMER` / `ADMIN`).
-- **`Category`**: Catalog categories (`Essentials`, `Outerwear`, `Denim & Trousers`, `Home & Desk`) with unique slugs.
+- **`Category`**: Catalog categories (`Essentials`, `Outerwear`, `Accessories`, `Home & Desk`) with unique slugs.
 - **`Product`**: Catalog pieces with prices, inventory levels, category references, sizes, images, and optimistic concurrency.
 - **`Order`**: Order headers tracking human-readable order numbers (`AF-XXXXXX`), customer references, shipping address, status (`PENDING`, `PAID`, `SHIPPED`, `DELIVERED`, `CANCELLED`), carrier tracking numbers, and Stripe session/payment intent IDs.
 - **`ProcessedEvent`**: Permanent Stripe webhook idempotency ledger with a unique index on `eventId` preventing duplicate transactions.
@@ -145,7 +151,7 @@ Run the full end-to-end automated test suite with a single command from the root
 npm test
 ```
 
-### Coverage: 159 tests across 18 test suites
+### Coverage: 161 tests across 18 test suites
 - **Authentication Flow & CSRF Protection**: Customer registration, login, logout, cookie security, password verification, CSRF token validation.
 - **Authorization & RBAC**: Customer isolation, admin route enforcement (`401`/`403`).
 - **Product Catalog**: Public browsing, category filtering, search, pagination, admin CRUD.
@@ -177,6 +183,7 @@ JWT_SECRET=your_minimum_32_character_production_secret
 COOKIE_SECURE=true
 COOKIE_SAME_SITE=None
 CLIENT_URL=https://your-storefront.vercel.app
+CORS_ALLOWED_ORIGINS=https://your-storefront.vercel.app
 STRIPE_SECRET_KEY=sk_live_...
 STRIPE_WEBHOOK_SECRET=whsec_...
 CLOUDINARY_CLOUD_NAME=your_cloud_name

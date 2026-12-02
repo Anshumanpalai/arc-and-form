@@ -3,7 +3,7 @@ import { persist } from 'zustand/middleware';
 
 export const useCartStore = create(
   persist(
-    (set, get) => ({
+    (set) => ({
       items: [],
       isOpen: false,
 

@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { ArrowLeft, Lock, Loader2, AlertCircle } from 'lucide-react';
 import { Price } from '../components/Price';
@@ -26,12 +26,11 @@ export function CheckoutPage() {
     country: 'United States',
   });
 
-  // Keep full name in sync if user logs in after mounting
-  useState(() => {
-    if (user?.name && !formData.fullName) {
-      setFormData((prev) => ({ ...prev, fullName: user.name }));
+  useEffect(() => {
+    if (user?.name) {
+      setFormData((prev) => (prev.fullName ? prev : { ...prev, fullName: user.name }));
     }
-  });
+  }, [user?.name]);
 
   const [error, setError] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -157,11 +156,12 @@ export function CheckoutPage() {
 
           <form onSubmit={handleSubmit} className="mt-6 space-y-4">
             <div>
-              <label className="block text-xs font-medium text-charcoal mb-1">
+              <label htmlFor="fullName" className="block text-xs font-medium text-charcoal mb-1">
                 Full Name *
               </label>
               <input
                 type="text"
+                id="fullName"
                 name="fullName"
                 required
                 value={formData.fullName}
@@ -172,11 +172,12 @@ export function CheckoutPage() {
             </div>
 
             <div>
-              <label className="block text-xs font-medium text-charcoal mb-1">
+              <label htmlFor="addressLine1" className="block text-xs font-medium text-charcoal mb-1">
                 Address Line 1 *
               </label>
               <input
                 type="text"
+                id="addressLine1"
                 name="addressLine1"
                 required
                 value={formData.addressLine1}
@@ -187,11 +188,12 @@ export function CheckoutPage() {
             </div>
 
             <div>
-              <label className="block text-xs font-medium text-charcoal mb-1">
+              <label htmlFor="addressLine2" className="block text-xs font-medium text-charcoal mb-1">
                 Address Line 2 (Optional)
               </label>
               <input
                 type="text"
+                id="addressLine2"
                 name="addressLine2"
                 value={formData.addressLine2}
                 onChange={handleChange}
@@ -202,11 +204,12 @@ export function CheckoutPage() {
 
             <div className="grid grid-cols-2 gap-3">
               <div>
-                <label className="block text-xs font-medium text-charcoal mb-1">
+                <label htmlFor="city" className="block text-xs font-medium text-charcoal mb-1">
                   City *
                 </label>
                 <input
                   type="text"
+                  id="city"
                   name="city"
                   required
                   value={formData.city}
@@ -217,11 +220,12 @@ export function CheckoutPage() {
               </div>
 
               <div>
-                <label className="block text-xs font-medium text-charcoal mb-1">
+                <label htmlFor="state" className="block text-xs font-medium text-charcoal mb-1">
                   State / Region *
                 </label>
                 <input
                   type="text"
+                  id="state"
                   name="state"
                   required
                   value={formData.state}
@@ -234,11 +238,12 @@ export function CheckoutPage() {
 
             <div className="grid grid-cols-2 gap-3">
               <div>
-                <label className="block text-xs font-medium text-charcoal mb-1">
+                <label htmlFor="postalCode" className="block text-xs font-medium text-charcoal mb-1">
                   Postal Code *
                 </label>
                 <input
                   type="text"
+                  id="postalCode"
                   name="postalCode"
                   required
                   value={formData.postalCode}
@@ -249,10 +254,11 @@ export function CheckoutPage() {
               </div>
 
               <div>
-                <label className="block text-xs font-medium text-charcoal mb-1">
+                <label htmlFor="country" className="block text-xs font-medium text-charcoal mb-1">
                   Country *
                 </label>
                 <select
+                  id="country"
                   name="country"
                   value={formData.country}
                   onChange={handleChange}
